@@ -1,0 +1,53 @@
+services:
+  one:
+    build: 
+      context: ./user-service
+      dockerfile: Dockerfile
+      target: prod
+    #image: user-service
+    #container_name: user
+    networks: [red-test]
+    restart: always
+    deploy:
+      replicas: 3
+    
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:3000/usario"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 30s
+    
+  two:
+    # profiles:
+    #   - services
+    build: 
+      context: ./task-service 
+      dockerfile: Dockerfile
+      target: prod
+    container_name: servicio-task
+    image: task
+    networks: [red-test]
+    restart: always
+ 
+  nginx:
+    ports:
+      - 8080:80
+    container_name: nginx 
+    image: nginx 
+    networks: [red-test]
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    environment:
+      - NGINX_PORT=80
+    depends_on:
+      - one
+      - two
+    restart: always
+
+
+networks:
+  red-test:
+    external: true
+  
+    
